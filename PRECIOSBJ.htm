@@ -514,7 +514,7 @@
             padding: 2px 6px;
             font-size: 0.85em;
         }
-        /* Set a style for the submit button, BOTÓN ACEPTAR */
+        /* Set a style for the submit button, BOTÓN CERRAR */
         .btn {
             color: white;
             -webkit-border-radius: 5px;
@@ -7072,7 +7072,7 @@
                     <p id="rellenoModal"></p>
                 </div>
                 <div class="modal-footer" id="modalFooter">
-                    <button type="button" class="btn" id="BtnAceptar">Aceptar</button>
+                    <button type="button" class="btn" id="BtnAceptar">Cerrar</button>
                 </div>
             </div>
         </div>
@@ -7088,8 +7088,8 @@
                 // llama a la función
                 procesarEntradaBuscarProducto();
             }   
-            // al cargar la página
-            window.addEventListener("load", function (event) {
+            // al cargar o restaurar la página
+            function inicializarPagina() {
                 // inicializar campos, algunos navegadores recuerdan valores previos
                 // nada que buscar
                 getCampoBuscarProducto.value = "";
@@ -7098,6 +7098,14 @@
                 // por defecto NO muestra precios de compra
                 document.getElementById("myCheckPreciosCompra").checked = false;
                 alternarPreciosCompra(false); // sin notificar
+            }
+            // al cargar la página
+            window.addEventListener("load", inicializarPagina);
+            // al restaurar la página desde cache (back button)
+            // el persisted indica que la página se cargó desde cache, no desde el servidor
+            // la idea es evitar doble ejecución de la función inicializarPagina() al cargar la página, ya que el evento load se dispara también al restaurar la página desde cache
+            window.addEventListener("pageshow", function (event) {
+                if (event.persisted) inicializarPagina();
             });
             
             // DEL TAB CALCULAR
@@ -7200,9 +7208,9 @@
                 // cierra el modalActual
                 cerrarModal();    
             }
-            // el botón aceptar del modal
+            // el botón CERRAR (ACEPTAR) del modal
             document.getElementById("BtnAceptar").onclick = function () {
-                // acepta
+                // CIERRA
                 aceptarModal();
             }
             // el botón copiar código en el modal
