@@ -7154,6 +7154,10 @@
                 // por defecto NO muestra precios de compra
                 document.getElementById("myCheckPreciosCompra").checked = false;
                 alternarPreciosCompra(false); // sin notificar
+                // inicializa el selector de campo de búsqueda                
+                getSelectCampo.value = "nombre"; // para los navegadores que recuerdan el value      
+                // llama a la función que actualiza el campo de búsqueda según el selector
+                actualizaCampo();  
             }
             // al cargar la página
             window.addEventListener("load", inicializarPagina);
