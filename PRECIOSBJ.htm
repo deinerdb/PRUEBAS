@@ -130,14 +130,14 @@
 
             /* INICIO CSS PARA RADIOS PERSONALIZADOS */
             /* PROPIOS DE PRECIOS BJ */
-            #checkLista1, #checkLista2, #checkLista3 {
+            #checkLista1, #checkLista2, #checkLista3, #checkDefinir {
                 text-align: left;
                 margin: 22px 4px 10px 22px;
                 font-family: 'space_monoregular', Consolas, 'Courier New', Courier, monospace;
             }
             /* el último de cada grupo */
             /* en los marcos el último elemento puede ser un select u otro elemento */
-            #checkLista3 {
+            #checkLista3, #checkDefinir {
                 margin-bottom: 26px;
             }
             /* The radio container */
@@ -7058,6 +7058,15 @@
                                 <input type="radio" name="checkPrecios" id="miCheckLista3">
                                 <span class="checkmarkR"></span>
                             </label>
+                            <label class="containerR" id="checkDefinir" title="Definir precio personalizado">
+                                <span id="spanDefinir">Precio personalizado</span>
+                                <input type="radio" name="checkPrecios" id="miCheckDefinir">
+                                <span class="checkmarkR"></span>
+                            </label>
+                            <fieldset id="fieldsetPrecioDefinir">
+                                <legend>Definir precio: </legend>
+                                <input class="util-number" id="precioDefinir" onkeydown="manejador(event, this.id);" autocomplete="off" spellcheck="false" type="number" step="any" placeholder="¿Precio?" min="1" max="1000000" maxlength="15" value="">                                                                   
+                            </fieldset>
                             <fieldset>
                                 <legend>Cantidad: </legend>
                                 <input class="util-number" list="divisores" id="cantidadCalcular" onkeydown="manejador(event, this.id);" step="1" autocomplete="off" spellcheck="false" type="number" placeholder="¿Cantidad?" min="1" max="10000" maxlength="9" value="">
@@ -7182,6 +7191,8 @@
                 getSelectCampo.value = "nombre"; // para los navegadores que recuerdan el value      
                 // llama a la función que actualiza el campo de búsqueda según el selector
                 actualizaCampo();  
+                // por defecto NO muestra precio personalizado
+                $(getFieldsetPrecioDefinir).addClass("oculto");
             }
             // al cargar la página
             window.addEventListener("load", inicializarPagina);
@@ -7198,6 +7209,9 @@
             var getOptLista1 = document.getElementById("miCheckLista1");
             var getOptLista2 = document.getElementById("miCheckLista2");
             var getOptLista3 = document.getElementById("miCheckLista3");
+            var getOptDefinir = document.getElementById("miCheckDefinir");
+            var getPrecioDefinir = document.getElementById("precioDefinir");
+            var getFieldsetPrecioDefinir = document.getElementById("fieldsetPrecioDefinir");
             var precio1 = 0;
             var precio2 = 0;
             var precio3 = 0;
@@ -7370,6 +7384,9 @@
                         // porque lista 1 es la predeterminada
                         getOptLista1.checked = true;
                         miPrecio = precio1;
+                        $(getFieldsetPrecioDefinir).addClass("oculto");
+                        // precio de compra con IVA
+                        getPrecioDefinir.value = globalFila.dataset.comprasin * 1.19; 
                         // INFORMACIÓN ADICIONAL O TEMPORAL
                         var infoArt = "";
                         document.getElementById("códigoInfo").value = globalFila.dataset.cod; 
@@ -7886,14 +7903,25 @@
                     //dirige el foco al siguiente con Enter                            
                     if (characterCode == 13) {                                 
                         // dirige el foco al siguiente con Enter     
-                        // CALCULAR, TAB                        
-                        if (miId == "cantidadCalcular") {
+                        // CALCULAR, TAB  
+                        if (miId == "precioDefinir") {
+                            getPrecioDefinir.blur();
+                            getCantidadCalcular.focus();
+                        }                       
+                        else if (miId == "cantidadCalcular") {
                             getCantidadCalcular.blur();
                             getValorCalcular.focus();
                         }                       
                         else if (miId == "valorCalcular") {
                             // si es el último input, vuelve al primero, es un ciclo
-                            getCantidadCalcular.focus();
+                            getValorCalcular.blur();
+                            // si está seleccionado el radio de precio personalizado, vuelve a ese input
+                            if (getOptDefinir.checked == true) {
+                                getPrecioDefinir.focus();
+                                // si no está seleccionado el radio de precio personalizado, vuelve al input cantidad
+                            } else {
+                                getCantidadCalcular.focus();
+                            }                            
                         }
                     }
                 }
@@ -7922,10 +7950,18 @@
                 function eligeLista() {                            
                     if (getOptLista1.checked == true) {
                         miPrecio = precio1;
+                        $(getFieldsetPrecioDefinir).addClass("oculto");
                     } else if (getOptLista2.checked == true) {
                         miPrecio = precio2;
+                        $(getFieldsetPrecioDefinir).addClass("oculto");
                     } else if (getOptLista3.checked == true) {
                         miPrecio = precio3;
+                        $(getFieldsetPrecioDefinir).addClass("oculto");
+                    } else if (getOptDefinir.checked == true) {
+                        miPrecio = getPrecioDefinir.value;
+                        // dirige el foco al input de precio personalizado
+                        $(getFieldsetPrecioDefinir).removeClass("oculto");
+                        getPrecioDefinir.focus();
                     }
                     // actualiza resultado
                     calcularValor();
@@ -7937,6 +7973,9 @@
                     eligeLista();
                 }
                 getOptLista3.onclick = function () {                                               
+                    eligeLista();
+                }
+                getOptDefinir.onclick = function () {
                     eligeLista();
                 }
                 getCantidadCalcular.oninput = function () {
